@@ -21,7 +21,7 @@ func exeDir() string {
 	return filepath.Dir(p)
 }
 
-const appVersion = "1.1.0"
+const appVersion = "1.2.0"
 
 func defaultConfig() Config {
 	return Config{BaseURL: defaultBase, Interval: 30, SettleSeconds: 2, MinFreeMB: 200}
@@ -69,6 +69,9 @@ type Snap struct {
 	TotalLine  string
 	LogSeq     int
 	Version    string
+	NextIn     int   // 距下次自动同步还有多少秒（0=正在同步/暂停/未知）
+	Round      Stats // 本轮计数
+	Total      Stats // 累计计数
 }
 
 type Controller struct {
@@ -204,6 +207,13 @@ func (c *Controller) Snapshot() Snap {
 		s.LastSync = fmt.Sprintf("上次同步 %s（%.1fs）", c.lastSync.Format("15:04:05"), c.lastDur.Seconds())
 	} else {
 		s.LastSync = "尚未同步"
+	}
+	s.Round = c.round
+	s.Total = c.total
+	if !c.nextRun.IsZero() {
+		if d := int(time.Until(c.nextRun).Seconds()); d > 0 {
+			s.NextIn = d
+		}
 	}
 	s.RoundLine = fmt.Sprintf("本轮：↓ 下载 %d   ↑ 上传 %d   ↻ 更新 %d   ⚡ 冲突 %d   ! 错误 %d",
 		c.round.Downloaded, c.round.Uploaded, c.round.Updated, c.round.Conflicts, c.round.Errors)

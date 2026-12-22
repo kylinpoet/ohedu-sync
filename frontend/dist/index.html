@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>瓯教云同步</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-blob blob-a"></div>
+  <div class="bg-blob blob-b"></div>
+
+  <div class="shell">
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19a4.5 4.5 0 0 0 .42-8.98 6 6 0 0 0-11.62 1.6A3.75 3.75 0 0 0 7 19h10.5z"/>
+            <path d="M12 12v5m0 0-2-2m2 2 2-2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>瓯教云同步</h1>
+          <p>360 亿方云 · 个人文件双向同步</p>
+        </div>
+      </div>
+      <div class="top-right">
+        <div id="pill" class="pill kind-init"><span class="dot"></span><span id="pillText">启动中</span></div>
+        <span class="ver" id="ver"></span>
+      </div>
+    </header>
+
+    <!-- 状态大卡 -->
+    <section class="hero" id="hero">
+      <div class="hero-main">
+        <div class="hero-eyebrow" id="heroEyebrow">当前状态</div>
+        <div class="hero-title" id="heroTitle">正在连接云端…</div>
+        <div class="hero-sub" id="heroSub">请稍候，马上就好</div>
+        <div class="hero-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span id="metaLast">尚未同步</span>
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>
+            <span id="metaNext">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-side">
+        <button class="btn btn-white btn-xl" id="btnSync">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.3M3 12a9 9 0 0 1 15.5-6.3"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>
+          立即同步
+        </button>
+        <button class="btn btn-ghost-light btn-xl" id="btnPause">
+          <svg id="pauseIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg>
+          <span id="pauseLabel">暂停同步</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 统计卡 -->
+    <section class="stats">
+      <div class="stat">
+        <div class="stat-top"><span class="stat-ico ico-down">↓</span><span class="stat-name">本轮下载</span></div>
+        <div class="stat-num" id="numDown">0</div>
+        <div class="stat-foot">累计 <b id="totDown">0</b></div>
+      </div>
+      <div class="stat">
+        <div class="stat-top"><span class="stat-ico ico-up">↑</span><span class="stat-name">本轮上传</span></div>
+        <div class="stat-num" id="numUp">0</div>
+        <div class="stat-foot">累计 <b id="totUp">0</b></div>
+      </div>
+      <div class="stat">
+        <div class="stat-top"><span class="stat-ico ico-upd">↻</span><span class="stat-name">本轮更新</span></div>
+        <div class="stat-num" id="numUpd">0</div>
+        <div class="stat-foot">累计 <b id="totUpd">0</b></div>
+      </div>
+      <div class="stat">
+        <div class="stat-top"><span class="stat-ico ico-conf">⚡</span><span class="stat-name">本轮冲突</span></div>
+        <div class="stat-num" id="numConf">0</div>
+        <div class="stat-foot">累计 <b id="totConf">0</b> <em id="numErr" class="err-badge" hidden></em></div>
+      </div>
+    </section>
+
+    <!-- 路径 -->
+    <section class="card paths">
+      <div class="path-row"><span class="path-k">账号</span><span class="path-v" id="pAccount">—</span></div>
+      <div class="path-row"><span class="path-k">云端</span><span class="path-v" id="pRemote">—</span></div>
+      <div class="path-row">
+        <span class="path-k">本地</span>
+        <span class="path-v mono" id="pLocal">—</span>
+        <span class="path-actions">
+          <button class="mini-btn" id="btnOpenDir">打开文件夹</button>
+          <button class="mini-btn" id="btnSettings">设置</button>
+        </span>
+      </div>
+    </section>
+
+    <!-- 日志 -->
+    <section class="card log-card">
+      <div class="log-head">
+        <div class="log-title"><span class="log-dot"></span>运行日志</div>
+        <button class="mini-btn dark" id="btnClearLog">清空显示</button>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </section>
+
+    <footer class="foot">
+      <span>关闭窗口后程序仍在托盘运行，双击托盘图标可重新打开</span>
+      <button class="link-btn" id="btnQuit">退出程序</button>
+    </footer>
+  </div>
+
+  <!-- 设置抽屉 -->
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>设置</h2>
+      <button class="icon-btn" id="btnCloseSettings" title="关闭">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="group">
+        <div class="group-title">账户与目录</div>
+        <label class="field"><span>API Token</span>
+          <div class="input-wrap">
+            <input id="sToken" type="password" placeholder="在亿方云 设置 → 账号设置 获取个人 API Token" spellcheck="false" autocomplete="off" />
+            <button class="in-btn" id="btnEye" type="button">显示</button>
+          </div>
+        </label>
+        <label class="field"><span>本地文件夹</span>
+          <div class="input-wrap">
+            <input id="sDir" placeholder="D:\瓯教云同步" spellcheck="false" />
+            <button class="in-btn" id="btnBrowse" type="button">浏览…</button>
+          </div>
+        </label>
+        <label class="field"><span>云端文件夹</span>
+          <input id="sRemote" placeholder="留空 = 个人文件根目录；如 教学资料/七上" spellcheck="false" />
+          <small>只同步云端某个文件夹时填写名称（文件夹需已存在）</small>
+        </label>
+      </div>
+
+      <div class="group">
+        <div class="group-title">同步行为</div>
+        <div class="grid2">
+          <label class="field"><span>同步间隔（秒）</span><input id="sInterval" type="number" min="5" max="3600" /></label>
+          <label class="field"><span>静置秒数</span><input id="sSettle" type="number" min="1" max="600" /></label>
+        </div>
+        <div class="grid2">
+          <label class="field"><span>最小剩余空间（MB）</span><input id="sMinFree" type="number" min="50" max="100000" /></label>
+          <label class="field"><span>排除规则（逗号分隔）</span><input id="sExclude" placeholder="*.tmp, *.bak" spellcheck="false" /></label>
+        </div>
+        <label class="switch-row">
+          <span><b>删除也同步</b><small>不勾选时，一侧删掉的文件会被对方恢复（更防手滑）</small></span>
+          <input type="checkbox" id="sDelete" class="switch" />
+        </label>
+        <label class="switch-row">
+          <span><b>开机自启动</b><small>登录 Windows 后自动在托盘里运行</small></span>
+          <input type="checkbox" id="sAutostart" class="switch" />
+        </label>
+      </div>
+      <div class="err" id="sErr"></div>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn btn-plain" id="btnCancel" type="button">取消</button>
+      <button class="btn btn-primary" id="btnSave" type="button">保存并应用</button>
+    </div>
+  </aside>
+
+  <div class="toasts" id="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>
