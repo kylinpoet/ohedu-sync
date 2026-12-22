@@ -89,9 +89,13 @@ func main() {
 		return
 	}
 	if cmd == "list" {
+		filter := marker
+		if len(os.Args) > 2 {
+			filter = os.Args[2]
+		}
 		cb := syscall.NewCallback(func(hwnd uintptr, lparam uintptr) uintptr {
 			t := titleOf(hwnd)
-			if !strings.Contains(t, marker) {
+			if !strings.Contains(t, filter) {
 				return 1
 			}
 			vis, _, _ := pIsWindowVisible.Call(hwnd)

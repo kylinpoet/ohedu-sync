@@ -219,7 +219,15 @@
   function bind() {
     $("btnSync").addEventListener("click", async function () { const A = api(); if (A) { await A.SyncNow(); toast("已触发同步"); } });
     $("btnPause").addEventListener("click", async function () { const A = api(); if (A) { const p = await A.TogglePause(); toast(p ? "已暂停自动同步" : "已继续自动同步"); lastPaused = null; poll(); } });
-    $("btnOpenDir").addEventListener("click", function () { const A = api(); if (A) A.OpenLocalDir(); });
+    $("btnOpenDir").addEventListener("click", async function () {
+      const A = api(); if (!A) return;
+      try {
+        const err = await A.OpenLocalDir();
+        if (err) toast(err, true);
+      } catch (e) {
+        toast("打开文件夹失败：" + e, true);
+      }
+    });
     $("btnSettings").addEventListener("click", openSettings);
     $("btnQuit").addEventListener("click", async function () { const A = api(); if (A) await A.QuitApp(); });
     $("btnClearLog").addEventListener("click", clearLogView);

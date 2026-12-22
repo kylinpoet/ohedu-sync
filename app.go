@@ -82,13 +82,13 @@ func (a *App) SyncNow()          { a.ctrl.SyncNow() }
 func (a *App) TogglePause() bool { return a.ctrl.TogglePause() }
 func (a *App) Version() string   { return appVersion }
 
-func (a *App) OpenLocalDir() {
-	dir := a.ctrl.Config().Dir
-	if dir == "" {
-		return
+// OpenLocalDir 用资源管理器打开本地同步文件夹；返回空串表示成功，否则是错误信息。
+func (a *App) OpenLocalDir() string {
+	if err := openFolder(a.ctrl.Config().Dir); err != nil {
+		a.ctrl.logf("!! 打开本地文件夹失败: %v", err)
+		return "打开文件夹失败：" + err.Error()
 	}
-	_ = os.MkdirAll(dir, 0o755)
-	_ = exec.Command("explorer", dir).Start()
+	return ""
 }
 
 // PickDir 弹出系统文件夹选择对话框。

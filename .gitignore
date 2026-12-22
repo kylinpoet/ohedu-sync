@@ -9,3 +9,4 @@ config.json
 trace.log
 stack.log
 *.exe~
+*.miora

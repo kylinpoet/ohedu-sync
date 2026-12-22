@@ -21,7 +21,7 @@ func exeDir() string {
 	return filepath.Dir(p)
 }
 
-const appVersion = "1.2.0"
+const appVersion = "1.2.1"
 
 func defaultConfig() Config {
 	return Config{BaseURL: defaultBase, Interval: 30, SettleSeconds: 2, MinFreeMB: 200}
