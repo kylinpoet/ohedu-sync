@@ -1,0 +1,11 @@
+{
+  "base_url": "https://open.fangcloud.com",
+  "token": "替换为你自己的个人 API Token（亿方云网页端 → 头像 → 设置 → 账号设置 → API Token）",
+  "dir": "D:\\瓯教云同步",
+  "remote_path": "",
+  "interval": 30,
+  "delete": false,
+  "settle_seconds": 2,
+  "min_free_mb": 200,
+  "exclude": ["*.tmp", "*.bak"]
+}
